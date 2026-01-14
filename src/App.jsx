@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./assets/scss/all.scss";
 
 import axios from "axios";
@@ -44,29 +44,38 @@ function App() {
     }
   };
 
-  const checkLogin = async () => {
-    try {
-      // 從 Cookie 取得 Token
-      // const token = document.cookie
-      //   .split("; ")
-      //   .find((row) => row.startsWith("hexW2Token="))
-      //   ?.split("=")[1];
-      //   axios.defaults.headers.common["Authorization"] = token;
-      const res = await axios.post(`${API_BASE}/api/user/check`);
-      console.log(res.data);
-    } catch (error) {
-      console.error(error.response.data.message);
+  useEffect(() => {
+    // 從 Cookie 取得 Token
+    const token = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("hexW2Token="))
+      ?.split("=")[1];
+    if (token) {
+      axios.defaults.headers.common["Authorization"] = token;
     }
-  };
+
+    const checkLogin = async () => {
+      try {
+        const res = await axios.post(`${API_BASE}/api/user/check`);
+        console.log(res.data);
+        setIsAuth(true);
+        getProducts();
+      } catch (error) {
+        console.error(error.response.data.message);
+      }
+    };
+
+    checkLogin();
+  }, []);
 
   const getProducts = async () => {
     try {
       const res = await axios.get(`${API_BASE}/api/${API_PATH}/admin/products`);
       setProducts(res.data.products);
     } catch (error) {
-      console.error(error.response.data.message)
+      console.error(error.response.data.message);
     }
-  }
+  };
 
   return (
     <>
@@ -74,13 +83,6 @@ function App() {
         <div className="container">
           <div className="row mt-5">
             <div className="col-md-6">
-              <button
-                className="btn btn-danger mb-5"
-                type="button"
-                onClick={() => checkLogin()}
-              >
-                確認是否登入
-              </button>
               <h2>產品列表</h2>
               <table className="table">
                 <thead>
@@ -141,15 +143,19 @@ function App() {
                     <h5 className="mt-3">更多圖片：</h5>
                     <div className="d-flex flex-wrap">
                       {tempProduct.imagesUrl
-                        .filter(url => url.trim() !== "")
+                        .filter((url) => url.trim() !== "")
                         .map((url, index) => (
-                        <img
-                          key={index}
-                          src={url}
-                          style={{ height: "100px", marginRight: "5px", marginTop: "5px" }}
-                          alt={tempProduct.title}
-                        />
-                      ))}
+                          <img
+                            key={index}
+                            src={url}
+                            style={{
+                              height: "100px",
+                              marginRight: "5px",
+                              marginTop: "5px",
+                            }}
+                            alt={tempProduct.title}
+                          />
+                        ))}
                     </div>
                   </div>
                 </div>
