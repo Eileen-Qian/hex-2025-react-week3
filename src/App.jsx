@@ -179,8 +179,53 @@ function App() {
     productModalRef.current.hide();
   };
 
+  const [updateStatus, setUpdateStatus] = useState(null);
+  const [updateMessage, setUpdateMessage] = useState(null);
+  const updateProduct = async (id) => {
+    let url = `${API_BASE}/api/${API_PATH}/admin/product`;
+    let method = "post";
+    if (modalType === "edit") {
+      url = `${API_BASE}/api/${API_PATH}/admin/product/${id}`;
+      method = "put";
+    }
+
+    const productData = {
+      data: {
+        ...templateProduct,
+        origin_price: Number(templateProduct.origin_price),
+        price: Number(templateProduct.price),
+        is_enabled: templateProduct.is_enabled ? 1 : 0,
+        imagesUrl: [...templateProduct.imagesUrl.filter((url) => url !== "")],
+      },
+    };
+
+    try {
+      const res = await axios[method](url, productData);
+      setUpdateStatus(true);
+      setUpdateMessage(res.data.message);
+      getProducts();
+      closeModal();
+    } catch (error) {
+      setUpdateStatus(false);
+      setUpdateMessage(error.response?.data?.message || error.message);
+    } finally {
+      setTimeout(() => {
+        setUpdateStatus(null);
+        setUpdateMessage(null);
+      }, 1500);
+    }
+  };
+
   return (
     <>
+      {updateMessage && (
+        <div
+          className={`alert ${updateStatus ? "alert-success" : "alert-danger"}`}
+          role="alert"
+        >
+          {updateMessage}
+        </div>
+      )}
       {isAuth ? (
         <div className="container">
           <div className="text-end mt-4">
@@ -532,7 +577,11 @@ function App() {
               >
                 取消
               </button>
-              <button type="button" className="btn btn-primary">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => updateProduct(templateProduct.id)}
+              >
                 確認
               </button>
             </div>
