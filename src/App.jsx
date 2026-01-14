@@ -112,19 +112,27 @@ function App() {
       const newImages = [...pre.imagesUrl];
       newImages[index] = value;
 
-      if (value !== "" && index === newImages.length - 1 && newImages.length < 5) {
-        newImages.push('');
+      if (
+        value !== "" &&
+        index === newImages.length - 1 &&
+        newImages.length < 5
+      ) {
+        newImages.push("");
       }
-      if (value === "" && newImages.length > 1 && newImages[newImages.length - 1] === "") {
+      if (
+        value === "" &&
+        newImages.length > 1 &&
+        newImages[newImages.length - 1] === ""
+      ) {
         newImages.pop();
       }
 
       return {
         ...pre,
-        imagesUrl: newImages
-      }
-    })
-  }
+        imagesUrl: newImages,
+      };
+    });
+  };
 
   const handleAddImage = () => {
     setTemplateProduct((pre) => {
@@ -132,10 +140,10 @@ function App() {
       newImages.push("");
       return {
         ...pre,
-        imagesUrl: newImages
-      }
-    })
-  }
+        imagesUrl: newImages,
+      };
+    });
+  };
 
   const handleRemoveImage = () => {
     setTemplateProduct((pre) => {
@@ -143,10 +151,10 @@ function App() {
       newImages.pop();
       return {
         ...pre,
-        imagesUrl: newImages
-      }
-    })
-  }
+        imagesUrl: newImages,
+      };
+    });
+  };
 
   const getProducts = async () => {
     try {
@@ -350,7 +358,9 @@ function App() {
                           className="form-control"
                           placeholder={`圖片網址${index + 1}`}
                           value={url}
-                          onChange={(e) => handleModalImageChange(index, e.target.value)}
+                          onChange={(e) =>
+                            handleModalImageChange(index, e.target.value)
+                          }
                         />
                         {url && (
                           <img
@@ -361,14 +371,31 @@ function App() {
                         )}
                       </div>
                     ))}
-                    <button className="btn btn-outline-primary btn-sm d-block w-100" onClick={() => {handleAddImage()}}>
-                      新增圖片
-                    </button>
+                    {templateProduct.imagesUrl.length < 5 &&
+                      templateProduct.imagesUrl[
+                        templateProduct.imagesUrl.length - 1
+                      ] !== "" && (
+                        <button
+                          className="btn btn-outline-primary btn-sm d-block w-100"
+                          onClick={() => {
+                            handleAddImage();
+                          }}
+                        >
+                          新增圖片
+                        </button>
+                      )}
                   </div>
                   <div>
-                    <button className="btn btn-outline-danger btn-sm d-block w-100" onClick={() => {handleRemoveImage()}}>
-                      刪除圖片
-                    </button>
+                    {templateProduct.imagesUrl.length >= 1 && (
+                      <button
+                        className="btn btn-outline-danger btn-sm d-block w-100"
+                        onClick={() => {
+                          handleRemoveImage();
+                        }}
+                      >
+                        刪除圖片
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="col-sm-8">
