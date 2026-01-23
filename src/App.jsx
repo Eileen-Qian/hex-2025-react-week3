@@ -145,10 +145,9 @@ function App() {
     });
   };
 
-  const handleRemoveImage = () => {
+  const handleRemoveImage = (index) => {
     setTemplateProduct((pre) => {
-      const newImages = [...pre.imagesUrl];
-      newImages.pop();
+      const newImages = pre.imagesUrl.filter((_, i) => i !== index);
       return {
         ...pre,
         imagesUrl: newImages,
@@ -166,7 +165,6 @@ function App() {
   };
 
   const openModal = (type, product) => {
-    // console.log(type, product);
     setModalType(type);
     setTemplateProduct((pre) => ({
       ...pre,
@@ -216,17 +214,17 @@ function App() {
     }
   };
 
-
   const [deleteStatus, setDeleteStatus] = useState(null);
   const [deleteMessage, setDeleteMessage] = useState(null);
   const deleteProduct = async (id) => {
     try {
-      const res = await axios.delete(`${API_BASE}/api/${API_PATH}/admin/product/${id}`);
+      const res = await axios.delete(
+        `${API_BASE}/api/${API_PATH}/admin/product/${id}`,
+      );
       setDeleteStatus(true);
       setDeleteMessage(res.data.message);
-      getProducts()
+      getProducts();
       closeModal();
-      console.log(res.data.message);
     } catch (error) {
       setDeleteStatus(false);
       setDeleteMessage(error.response?.data?.message || error.message);
@@ -236,7 +234,7 @@ function App() {
         setDeleteMessage(null);
       }, 1500);
     }
-  }
+  };
 
   return (
     <>
@@ -286,7 +284,7 @@ function App() {
                   <td>
                     {String(product.origin_price).replace(
                       /(\d)(?=(\d{3})+$)/g,
-                      "$1,"
+                      "$1,",
                     )}
                   </td>
                   <td>
@@ -396,8 +394,8 @@ function App() {
                   {modalType === "delete"
                     ? "刪除"
                     : modalType === "edit"
-                    ? "編輯"
-                    : "新增"}
+                      ? "編輯"
+                      : "新增"}
                   產品
                 </span>
               </h5>
@@ -463,6 +461,16 @@ function App() {
                               alt={`副圖${index + 1}`}
                             />
                           )}
+                          <div>
+                            <button
+                              className="btn btn-outline-danger btn-sm d-block w-100"
+                              onClick={() => {
+                                handleRemoveImage(index);
+                              }}
+                            >
+                              刪除圖片
+                            </button>
+                          </div>
                         </div>
                       ))}
                       {templateProduct.imagesUrl.length < 5 &&
@@ -478,18 +486,6 @@ function App() {
                             新增圖片
                           </button>
                         )}
-                    </div>
-                    <div>
-                      {templateProduct.imagesUrl.length >= 1 && (
-                        <button
-                          className="btn btn-outline-danger btn-sm d-block w-100"
-                          onClick={() => {
-                            handleRemoveImage();
-                          }}
-                        >
-                          刪除圖片
-                        </button>
-                      )}
                     </div>
                   </div>
                   <div className="col-sm-8">
@@ -623,7 +619,11 @@ function App() {
             </div>
             <div className="modal-footer">
               {modalType === "delete" ? (
-                <button type="button" className="btn btn-danger" onClick={() => deleteProduct(templateProduct.id)}>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => deleteProduct(templateProduct.id)}
+                >
                   刪除
                 </button>
               ) : (
